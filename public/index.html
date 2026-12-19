@@ -306,7 +306,7 @@ function sentimentText(s){
 }
 function statusText(s){
  if(s==="approved"||s==="已確認，待人工發布")return "已確認待人工發布";
- if(s==="rejected"||s==="已略過")return "已略過";
+ if(s==="rejected"||s==="已略過"||s==="已拒絕")return "已略過";
  if(s==="draft"||s==="待店主確認")return "待店主確認";
  return "待處理";
 }
@@ -335,7 +335,7 @@ function updateDashboard(){
 
  const draft=reviews.filter(r=>
    !!r.reply &&
-   !["approved","rejected","已確認，待人工發布","已略過"].includes(r.status)
+   !["approved","rejected","已確認，待人工發布","已略過","已拒絕"].includes(r.status)
  ).length;
 
  const approved=reviews.filter(r=>
@@ -343,7 +343,7 @@ function updateDashboard(){
  ).length;
 
  const rejected=reviews.filter(r=>
-   ["rejected","已略過"].includes(r.status)
+   ["rejected","已略過","已拒絕"].includes(r.status)
  ).length;
 
  document.getElementById("dashUnprocessed").textContent=unprocessed;
@@ -391,7 +391,7 @@ function render(){
    (fst==="pending"&&(st==="pending"||!r.reply))||
    (fst==="draft"&&(st==="draft"||st==="待店主確認"||!!r.reply&&st!=="approved"&&st!=="rejected"&&st!=="已確認，待人工發布"))||
    (fst==="approved"&&(st==="approved"||st==="已確認，待人工發布"))||
-   (fst==="rejected"&&(st==="rejected"||st==="已略過"));
+   (fst==="rejected"&&(st==="rejected"||st==="已略過"||st==="已拒絕"));
   return sentimentOK&&statusOK;
  });
  document.getElementById("countLabel").textContent=`顯示 ${list.length} / ${reviews.length} 筆`;
@@ -402,7 +402,7 @@ function render(){
   const st=r.status||"pending";
   const id=esc(getId(r));
   const approved=st==="approved"||st==="已確認，待人工發布";
-  const rejected=st==="rejected"||st==="已略過";
+  const rejected=st==="rejected"||st==="已略過"||st==="已拒絕";
   const reply=r.reply||"";
   return `<article class="review" data-id="${id}">
    <div class="review-top">
