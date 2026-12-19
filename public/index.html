@@ -1,0 +1,544 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAIG Smart Review AI｜智能評價管理系統</title>
+<style>
+:root{--navy:#17243b;--orange:#f28b35;--bg:#f4f6fa;--muted:#7b8798;--line:#e8ecf2;--green:#16865b;--red:#d94b4b;--yellow:#c58a20}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft JhengHei",Arial,sans-serif;background:var(--bg);color:#263247}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 15px;font-weight:700}
+button:disabled{opacity:.5;cursor:not-allowed}
+.app{display:flex;min-height:100vh}
+.sidebar{width:230px;background:var(--navy);color:#fff;padding:25px 17px;flex-shrink:0}
+.logo{font-size:19px;font-weight:900;line-height:1.5;margin:0 0 7px}
+.logo span{color:#ffad61}
+.sublogo{font-size:11px;color:#aab5c7;margin-bottom:35px}
+.nav-label{font-size:11px;color:#8290a6;margin:22px 10px 9px}
+.nav-item{padding:12px 13px;border-radius:9px;color:#c6cfdd;font-size:14px;margin:4px 0}
+.nav-item.active{background:#34435b;color:#fff;border-left:3px solid var(--orange)}
+.sidebar-note{font-size:11px;line-height:1.7;color:#9eabc0;margin-top:40px;padding:12px;border:1px solid #46536a;border-radius:9px}
+.main{flex:1;min-width:0;padding:28px 32px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+h1{font-size:25px;margin:0 0 7px;color:#17243b}
+.subtitle{font-size:13px;color:var(--muted)}
+.status{background:#e5f5ed;color:var(--green);padding:8px 12px;border-radius:20px;font-size:12px;font-weight:700}
+.notice{background:#fff7eb;border:1px solid #f7dfbd;border-radius:10px;padding:12px 15px;font-size:13px;line-height:1.7;margin-bottom:20px;color:#80511e}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-bottom:20px}
+.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:17px}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-num{font-size:28px;font-weight:800;margin-top:8px;color:var(--navy)}
+.stat-num.pos{color:var(--green)}.stat-num.neg{color:var(--red)}.stat-num.wait{color:var(--orange)}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:19px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.panel h2{font-size:16px;margin:0;color:var(--navy)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.primary{background:var(--orange);color:#fff}
+.dark{background:var(--navy);color:#fff}
+.light{background:#eef1f6;color:#35445b}
+.danger{background:#fff0f0;color:var(--red)}
+.green{background:#e7f6ef;color:var(--green)}
+button:hover{filter:brightness(.97)}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}
+select,input,textarea{border:1px solid #dce2eb;border-radius:8px;padding:10px;background:#fff;color:#263247}
+.toolbar select{min-width:130px}
+.review-list{display:flex;flex-direction:column;gap:12px}
+.review{border:1px solid var(--line);border-radius:10px;padding:15px}
+.review-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.review-name{font-weight:800;font-size:14px}
+.review-meta{font-size:11px;color:var(--muted);margin-top:5px}
+.review-text{font-size:14px;line-height:1.75;margin:13px 0;color:#39465a;white-space:pre-wrap;overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700;margin-right:5px}
+.p-positive{background:#e6f5ed;color:#16865b}.p-neutral{background:#fff4df;color:#a36b13}.p-negative{background:#ffeded;color:#c43d3d}.p-pending{background:#edf0f5;color:#67748a}
+.reply-area{background:#f7f8fb;border-radius:9px;padding:12px;margin-top:10px}
+.reply-area label{font-size:12px;font-weight:700;display:block;margin-bottom:7px}
+.reply-area textarea{width:100%;min-height:90px;resize:vertical;line-height:1.6}
+.review-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.review-actions button{font-size:12px;padding:8px 11px}
+.empty{text-align:center;color:var(--muted);padding:35px 10px;font-size:13px}
+.small{font-size:11px;color:var(--muted);line-height:1.6}
+#toast{position:fixed;right:22px;bottom:22px;background:#17243b;color:white;padding:12px 17px;border-radius:9px;display:none;z-index:10;max-width:85vw;font-size:13px;box-shadow:0 5px 20px #0002}
+#loading{display:none;color:var(--orange);font-size:13px;margin:10px 0}
+
+.dashboard{display:grid;grid-template-columns:1.2fr 1fr;gap:15px;margin-bottom:20px}
+.dash-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
+.dash-title{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:15px}
+.bar-row{display:grid;grid-template-columns:55px 1fr 35px;gap:9px;align-items:center;margin:13px 0;font-size:12px}
+.bar-track{height:11px;background:#edf0f5;border-radius:20px;overflow:hidden}
+.bar-fill{height:100%;border-radius:20px}
+.bar-positive{background:#28a879}.bar-neutral{background:#e8ad45}.bar-negative{background:#df6565}
+.workflow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.workflow-item{background:#f6f8fb;border-radius:9px;padding:12px}
+.workflow-num{font-size:23px;font-weight:800;color:var(--navy)}
+.workflow-label{font-size:12px;color:var(--muted);margin-top:4px}
+.alert-item{border-bottom:1px solid var(--line);padding:11px 0}
+.alert-item:last-child{border-bottom:0}
+.alert-name{font-size:13px;font-weight:800;color:#bd4545}
+.alert-desc{font-size:12px;line-height:1.6;color:#647084;margin-top:5px}
+@media(max-width:700px){.dashboard{grid-template-columns:1fr}.dashboard .dash-card:last-child{grid-column:auto!important}}
+@media(max-width:900px){.sidebar{width:180px}.main{padding:22px 18px}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.sidebar{display:none}.main{padding:17px 12px}.stats{grid-template-columns:repeat(2,1fr)}.topbar{align-items:flex-start;flex-direction:column}.panel{padding:14px}.panel-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">SAIG <span>Smart</span><br>Review AI</div>
+  <div class="sublogo">AI 智能評價管理平台</div>
+  <div class="nav-label">工作台</div>
+  <div class="nav-item active">▦　評價管理總覽</div>
+  <div class="nav-item">◉　AI 情緒分類</div>
+  <div class="nav-item">✎　智能回覆中心</div>
+  <div class="nav-label">系統資訊</div>
+  <div class="nav-item">⚙　系統狀態</div>
+  <div class="sidebar-note">SAIG 黑客松參賽原型<br>Demo Version 1.0<br><br>目前使用模擬評價資料進行測試。</div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1>智能評價管理中心</h1>
+      <div class="subtitle">AI 協助店主分類顧客意見，生成回覆並保留人工審核權限。</div>
+    </div>
+    <div class="status" id="connection">● 正在連接系統</div>
+  </div>
+
+  <div class="notice">
+    <strong>測試環境說明：</strong>目前使用模擬測試資料，不代表真實顧客評價。本系統提供 AI 分析與回覆草稿，所有回覆均須店主確認；目前尚未串接外賣平台，確認後仍須由店主人工發布。
+  </div>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-label">評價總數</div><div class="stat-num" id="total">0</div></div>
+    <div class="stat"><div class="stat-label">好評</div><div class="stat-num pos" id="positive">0</div></div>
+    <div class="stat"><div class="stat-label">中評</div><div class="stat-num" id="neutral">0</div></div>
+    <div class="stat"><div class="stat-label">差評</div><div class="stat-num neg" id="negative">0</div></div>
+    <div class="stat"><div class="stat-label">待處理</div><div class="stat-num wait" id="pending">0</div></div>
+  </section>
+
+
+  <section class="dashboard">
+    <div class="dash-card">
+      <div class="dash-title">評價情緒分布</div>
+      <div id="sentimentChart"></div>
+      <div class="small">統計依據：目前已匯入的評價資料及 AI 分類結果。</div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-title">店主處理進度</div>
+      <div class="workflow">
+        <div class="workflow-item"><div class="workflow-num" id="dashUnprocessed">0</div><div class="workflow-label">尚未處理</div></div>
+        <div class="workflow-item"><div class="workflow-num" id="dashDraft">0</div><div class="workflow-label">待店主確認</div></div>
+        <div class="workflow-item"><div class="workflow-num" id="dashApproved">0</div><div class="workflow-label">已確認待人工發布</div></div>
+        <div class="workflow-item"><div class="workflow-num" id="dashRejected">0</div><div class="workflow-label">已略過</div></div>
+      </div>
+    </div>
+    <div class="dash-card" style="grid-column:1/-1">
+      <div class="dash-title">差評優先關注</div>
+      <div id="negativeAlerts"><div class="empty">目前沒有差評資料。</div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>快速操作</h2>
+      <div class="actions">
+        <button class="light" id="refreshBtn">↻ 更新資料</button>
+        <button class="primary" id="importBtn">＋ 匯入 50 筆模擬資料</button>
+        <button class="dark" id="analyzeBtn">✦ AI 批次分析</button>
+      </div>
+    </div>
+    <div class="small">建議操作順序：匯入測試資料 → AI 分析 → 生成回覆 → 店主審核確認。若資料已存在，請勿重複匯入。首次執行匯入、分析或審核時，系統會要求輸入管理密碼；密碼僅暫存於目前分頁。</div>
+    <div id="loading">AI 正在處理，請稍候……</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>新增評價測試</h2>
+    </div>
+    <div class="toolbar">
+      <input id="newCustomer" placeholder="顧客稱呼（例如：測試顧客 A）" style="flex:1;min-width:150px">
+      <select id="newRating"><option value="5">5 星</option><option value="4">4 星</option><option value="3">3 星</option><option value="2">2 星</option><option value="1">1 星</option></select>
+    </div>
+    <textarea id="newText" placeholder="輸入一筆測試評價內容……" style="width:100%;min-height:75px"></textarea>
+    <div class="actions" style="margin-top:9px"><button class="primary" id="addBtn">加入測試評價</button></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>顧客評價與 AI 回覆</h2>
+      <span class="small" id="countLabel">共 0 筆</span>
+    </div>
+    <div class="toolbar">
+      <select id="filterSentiment">
+        <option value="all">全部情緒分類</option>
+        <option value="positive">好評</option>
+        <option value="neutral">中評</option>
+        <option value="negative">差評</option>
+        <option value="pending">尚未分析</option>
+      </select>
+      <select id="filterStatus">
+        <option value="all">全部處理狀態</option>
+        <option value="pending">待處理</option>
+        <option value="draft">已有回覆草稿</option>
+        <option value="approved">已確認待人工發布</option>
+        <option value="rejected">已略過</option>
+      </select>
+    </div>
+    <div id="reviewList" class="review-list"><div class="empty">尚無評價資料，請先匯入模擬資料。</div></div>
+  </section>
+  <div class="small" style="text-align:center;padding:8px 0 22px">SAIG Smart Review AI · 黑客松展示原型 · 人工審核優先</div>
+</main>
+</div>
+<div id="toast"></div>
+
+<script>
+const API = "";
+let reviews = [];
+
+const samples = [
+["餐點很好吃，麵條口感很棒，醬香濃郁，下次還會再來。",5],
+["第一次吃魚籽炸醬面，味道很有特色，份量也足夠。",5],
+["店員服務親切，出餐速度快，整體用餐體驗很好。",5],
+["醬料香氣十足，搭配麵條很合適，值得推薦。",5],
+["餐點熱騰騰的，包裝也很完整，送到時沒有灑出來。",5],
+["價格合理，味道不錯，已經回購好幾次了。",5],
+["朋友推薦來吃，果然沒有失望，會再光顧。",5],
+["口味很棒，配料豐富，吃完很有飽足感。",5],
+["外送比預期快，餐點還是熱的，給店家一個讚。",5],
+["整體都很滿意，服務跟餐點品質都不錯。",5],
+["味道還可以，但醬料稍微偏鹹，希望可以調整。",3],
+["麵的份量普通，味道尚可，沒有特別驚豔。",3],
+["餐點不錯，不過等候時間比想像中久。",3],
+["包裝還算完整，但配菜種類可以再多一點。",3],
+["口味中規中矩，價格稍微高了一些。",3],
+["服務態度正常，餐點也還可以，整體普通。",3],
+["麵條有一點軟，如果能再有嚼勁會更好。",3],
+["味道可以接受，但希望下次出餐能快一點。",3],
+["第一次購買，感覺還行，之後有機會再試試。",3],
+["整體普通，沒有太大問題，也沒有特別突出。",3],
+["送來時麵條已經糊掉了，口感很差。",1],
+["餐點送錯了，聯絡店家也沒有得到及時處理。",1],
+["等了很久才收到，餐點還是冷的，非常失望。",1],
+["包裝破損，醬汁漏得到處都是，希望改善。",1],
+["味道太鹹了，幾乎吃不下去，這次體驗不好。",2],
+["份量比預期少很多，價格讓人覺得不值得。",2],
+["餐點有漏放配料，整體品質需要加強。",1],
+["外送延誤很久，也沒有提前通知，感受不好。",1],
+["麵條煮得太爛，跟之前吃過的品質差很多。",2],
+["這次餐點品質不穩定，希望店家能重視。",2],
+["醬料份量偏少，吃到後面幾乎沒有味道。",3],
+["希望能提供辣度選擇，現在的口味對我太辣。",3],
+["店內環境乾淨，但座位有點少。",4],
+["外送平台的餐點選項不太清楚，容易點錯。",3],
+["餐點味道不錯，如果能增加套餐選擇更好。",4],
+["希望可以提供餐具選項，這次沒有附筷子。",2],
+["價格可以接受，但希望優惠活動多一些。",4],
+["餐點送達完整，味道也不錯，值得再買。",4],
+["服務人員很客氣，只是尖峰時段等候較久。",4],
+["醬料有特色，建議可以增加單獨加購的選項。",4],
+["這次少了一份配料，希望店家能檢查出餐流程。",2],
+["餐點有點冷，可能是外送時間太長造成的。",2],
+["味道符合期待，包裝設計也很方便。",5],
+["希望菜單能有更清楚的圖片與品項說明。",3],
+["第一次點餐，取餐流程簡單，整體不錯。",4],
+["收到餐點時發現湯汁外漏，希望加強包裝。",1],
+["麵條和醬料搭配得很好，會推薦給朋友。",5],
+["這次出餐速度很快，服務也很有效率。",5],
+["餐點還不錯，但希望能標示過敏原資訊。",3],
+["份量充足，吃得很飽，價格也算合理。",4],
+["餐點內容與訂單不一致，希望店家確認流程。",1]
+];
+
+function toast(msg){
+ const el=document.getElementById("toast");
+ el.textContent=msg;el.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.style.display="none",3200);
+}
+function busy(on,msg){
+ document.getElementById("loading").style.display=on?"block":"none";
+ if(msg)document.getElementById("loading").textContent=msg;
+ ["importBtn","analyzeBtn","addBtn"].forEach(id=>document.getElementById(id).disabled=on);
+}
+async function request(path,options={}){
+ const protectedRequest = options.method && options.method.toUpperCase() !== "GET";
+ const send = (password) => fetch(API+path,{
+  ...options,
+  headers:{
+   "Content-Type":"application/json",
+   ...(password?{"x-admin-password":password}:{}),
+   ...(options.headers||{})
+  }
+ });
+
+ let password = sessionStorage.getItem("saig_admin_password") || "";
+ let res = await send(password);
+
+ // 寫入或 AI 操作需要管理密碼；首次遇到 401 時詢問一次
+ if(res.status===401 && protectedRequest){
+  sessionStorage.removeItem("saig_admin_password");
+  password = prompt("此操作需要管理員權限，請輸入系統管理密碼：");
+  if(password===null || !password.trim()){
+   throw new Error("已取消管理員驗證。");
+  }
+  password = password.trim();
+  sessionStorage.setItem("saig_admin_password",password);
+  res = await send(password);
+ }
+
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok){
+  if(res.status===401){
+   sessionStorage.removeItem("saig_admin_password");
+  }
+  throw new Error(data.error||data.message||"伺服器回應錯誤："+res.status);
+ }
+ return data;
+}
+function normalizeList(data){
+ if(Array.isArray(data))return data;
+ return data.reviews||data.data||[];
+}
+function sentimentText(s){
+ return s==="positive"?"好評":s==="neutral"?"中評":s==="negative"?"差評":"尚未分析";
+}
+function statusText(s){
+ if(s==="approved"||s==="已確認，待人工發布")return "已確認待人工發布";
+ if(s==="rejected"||s==="已略過")return "已略過";
+ if(s==="draft"||s==="待店主確認")return "待店主確認";
+ return "待處理";
+}
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function getId(r){return String(r.id??"")}
+function updateStats(){
+ document.getElementById("total").textContent=reviews.length;
+ document.getElementById("positive").textContent=reviews.filter(r=>r.sentiment==="positive").length;
+ document.getElementById("neutral").textContent=reviews.filter(r=>r.sentiment==="neutral").length;
+ document.getElementById("negative").textContent=reviews.filter(r=>r.sentiment==="negative").length;
+ document.getElementById("pending").textContent=reviews.filter(r=>!r.sentiment||r.sentiment==="pending"||r.status==="pending"||r.status==="draft"||r.status==="待店主確認").length;
+}
+
+function updateDashboard(){
+ const positive=reviews.filter(r=>r.sentiment==="positive").length;
+ const neutral=reviews.filter(r=>r.sentiment==="neutral").length;
+ const negative=reviews.filter(r=>r.sentiment==="negative").length;
+ const total=reviews.length;
+
+ const unprocessed=reviews.filter(r=>
+   (!r.sentiment||r.sentiment==="pending")||
+   (!r.reply&&(!r.status||r.status==="pending"))
+ ).length;
+
+ const draft=reviews.filter(r=>
+   !!r.reply &&
+   !["approved","rejected","已確認，待人工發布","已略過"].includes(r.status)
+ ).length;
+
+ const approved=reviews.filter(r=>
+   ["approved","已確認，待人工發布"].includes(r.status)
+ ).length;
+
+ const rejected=reviews.filter(r=>
+   ["rejected","已略過"].includes(r.status)
+ ).length;
+
+ document.getElementById("dashUnprocessed").textContent=unprocessed;
+ document.getElementById("dashDraft").textContent=draft;
+ document.getElementById("dashApproved").textContent=approved;
+ document.getElementById("dashRejected").textContent=rejected;
+
+ const chart=document.getElementById("sentimentChart");
+ const rows=[
+  {label:"好評",count:positive,cls:"bar-positive"},
+  {label:"中評",count:neutral,cls:"bar-neutral"},
+  {label:"差評",count:negative,cls:"bar-negative"}
+ ];
+
+ chart.innerHTML=rows.map(x=>{
+  const width=total?x.count/total*100:0;
+  return `<div class="bar-row">
+    <span>${x.label}</span>
+    <div class="bar-track"><div class="bar-fill ${x.cls}" style="width:${width}%"></div></div>
+    <strong>${x.count}</strong>
+  </div>`;
+ }).join("");
+
+ const alerts=reviews.filter(r=>r.sentiment==="negative").slice(0,3);
+ const alertRoot=document.getElementById("negativeAlerts");
+ alertRoot.innerHTML=alerts.length?alerts.map(r=>
+  `<div class="alert-item">
+    <div class="alert-name">${esc(r.customer||"顧客")} · ${Number(r.rating)||"?"} 星</div>
+    <div class="alert-desc">${esc(r.text)}</div>
+    <div class="small">處理狀態：${esc(statusText(r.status||"pending"))}</div>
+  </div>`
+ ).join(""):'<div class="empty">目前沒有已分類的差評。</div>';
+}
+
+function render(){
+ updateStats();
+ updateDashboard();
+ const fs=document.getElementById("filterSentiment").value;
+ const fst=document.getElementById("filterStatus").value;
+ const list=reviews.filter(r=>{
+  const s=r.sentiment||"pending";
+  const st=r.status||"pending";
+  const sentimentOK=fs==="all"||(fs==="pending"?(s==="pending"||!r.sentiment):s===fs);
+  const statusOK=fst==="all"||
+   (fst==="pending"&&(st==="pending"||!r.reply))||
+   (fst==="draft"&&(st==="draft"||st==="待店主確認"||!!r.reply&&st!=="approved"&&st!=="rejected"&&st!=="已確認，待人工發布"))||
+   (fst==="approved"&&(st==="approved"||st==="已確認，待人工發布"))||
+   (fst==="rejected"&&(st==="rejected"||st==="已略過"));
+  return sentimentOK&&statusOK;
+ });
+ document.getElementById("countLabel").textContent=`顯示 ${list.length} / ${reviews.length} 筆`;
+ const root=document.getElementById("reviewList");
+ if(!list.length){root.innerHTML='<div class="empty">沒有符合條件的評價資料。</div>';return;}
+ root.innerHTML=list.map(r=>{
+  const s=r.sentiment||"pending";
+  const st=r.status||"pending";
+  const id=esc(getId(r));
+  const approved=st==="approved"||st==="已確認，待人工發布";
+  const rejected=st==="rejected"||st==="已略過";
+  const reply=r.reply||"";
+  return `<article class="review" data-id="${id}">
+   <div class="review-top">
+    <div><div class="review-name">${esc(r.customer||"測試顧客")}</div>
+    <div class="review-meta">${"★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))}　${Number(r.rating)||"?"} 星　·　${esc(r.createdAt||"測試資料")}</div></div>
+    <div><span class="pill p-${s==="pending"?"pending":s}">${sentimentText(s)}</span>
+    <span class="pill ${approved?"p-positive":rejected?"p-negative":"p-pending"}">${statusText(st)}</span></div>
+   </div>
+   <div class="review-text">${esc(r.text)}</div>
+   ${r.reason?`<div class="small">AI 分析：${esc(r.reason)}</div>`:""}
+   ${r.issue?`<div class="small">關注事項：${esc(r.issue)}</div>`:""}
+   ${r.reply?`<div class="reply-area"><label>AI 回覆草稿（可編輯）</label><textarea class="reply-input">${esc(reply)}</textarea></div>`:
+   `<div class="reply-area"><label>回覆管理</label><div class="small">尚未生成回覆草稿。</div></div>`}
+   <div class="review-actions">
+    <button class="light generate-btn" data-id="${id}">✦ 生成 AI 回覆</button>
+    <button class="green approve-btn" data-id="${id}" ${!reply||approved?"disabled":""}>✓ 店主確認</button>
+    <button class="danger reject-btn" data-id="${id}" ${rejected?"disabled":""}>略過此評價</button>
+   </div>
+   ${approved?'<div class="small" style="margin-top:9px;color:#16865b">✓ 店主已確認。請登入外賣平台人工發布；本系統不會自動發送。</div>':""}
+  </article>`;
+ }).join("");
+}
+async function load(){
+ try{
+  const data=await request("/api/reviews");
+  reviews=normalizeList(data);
+  document.getElementById("connection").textContent="● 系統連線正常";
+  document.getElementById("connection").style.background="#e5f5ed";
+  render();
+ }catch(e){
+  document.getElementById("connection").textContent="● 連線異常";
+  document.getElementById("connection").style.background="#ffeded";
+  toast("讀取失敗："+e.message);
+ }
+}
+async function importSamples(){
+ if(reviews.length&&!confirm("目前已有 "+reviews.length+" 筆資料。仍要匯入另外 50 筆模擬測試資料嗎？"))return;
+ busy(true,"正在匯入 50 筆模擬測試資料……");
+ try{
+  const payload=samples.map((x,i)=>({customer:"模擬顧客 "+String(i+1).padStart(2,"0"),rating:x[1],text:x[0]}));
+  await request("/api/reviews/import",{method:"POST",body:JSON.stringify({reviews:payload})});
+  await load();toast("已匯入 50 筆模擬測試資料。");
+ }catch(e){toast("匯入失敗："+e.message);}
+ finally{busy(false);}
+}
+async function analyze(){
+ if(!reviews.length){toast("請先匯入評價資料。");return;}
+ busy(true,"AI 正在分析評價情緒與顧客意見……");
+ try{
+  const data=await request("/api/reviews/analyze",{method:"POST",body:JSON.stringify({})});
+  await load();
+  toast(data.message||"AI 分析完成，請檢查分類結果。");
+ }catch(e){toast("AI 分析失敗："+e.message);}
+ finally{busy(false);}
+}
+async function addReview(){
+ const customer=document.getElementById("newCustomer").value.trim()||"模擬顧客－新增測試";
+ const text=document.getElementById("newText").value.trim();
+ const rating=Number(document.getElementById("newRating").value);
+ if(!text){toast("請輸入評價內容。");return;}
+ busy(true);
+ try{
+  await request("/api/reviews/import",{method:"POST",body:JSON.stringify({reviews:[{customer,rating,text}]})});
+  document.getElementById("newText").value="";
+  document.getElementById("newCustomer").value="";
+  await load();toast("測試評價已加入。");
+ }catch(e){toast("新增失敗："+e.message);}
+ finally{busy(false);}
+}
+async function generateReply(id){
+ const r=reviews.find(x=>getId(x)===id);
+ if(!r)return;
+ const card=document.querySelector(`.review[data-id="${CSS.escape(id)}"]`);
+ const tone=prompt("請選擇回覆語氣：\n1. 親切自然\n2. 專業誠懇\n3. 簡潔有禮","1");
+ if(tone===null)return;
+ const toneMap={"1":"親切自然","2":"專業誠懇","3":"簡潔有禮"};
+ const selectedTone=toneMap[tone]||tone;
+ busy(true,"AI 正在生成店主回覆草稿……");
+ try{
+  const data=await request("/api/reviews/"+encodeURIComponent(id)+"/reply",{
+   method:"POST",body:JSON.stringify({tone:selectedTone})
+  });
+  await load();toast(data.message||"回覆草稿已生成，請店主檢查及修改。");
+ }catch(e){toast("生成失敗："+e.message);}
+ finally{busy(false);}
+}
+async function approve(id){
+ const card=document.querySelector(`.review[data-id="${CSS.escape(id)}"]`);
+ const reply=card?.querySelector(".reply-input")?.value.trim();
+ if(!reply){toast("請先生成或填寫回覆內容。");return;}
+ if(!confirm("確認這份回覆內容？\n確認後將標記為「已確認待人工發布」，不會自動發送到外賣平台。"))return;
+ try{
+  await request("/api/reviews/"+encodeURIComponent(id)+"/approve",{
+   method:"POST",body:JSON.stringify({reply})
+  });
+  await load();toast("店主確認完成，狀態已更新為待人工發布。");
+ }catch(e){toast("確認失敗："+e.message);}
+}
+async function reject(id){
+ if(!confirm("確定要略過這筆評價嗎？"))return;
+ try{
+  await request("/api/reviews/"+encodeURIComponent(id)+"/reject",{method:"POST",body:JSON.stringify({})});
+  await load();toast("已標記為略過。");
+ }catch(e){toast("操作失敗："+e.message);}
+}
+async function saveEdited(id,textarea){
+ const reply=textarea.value.trim();
+ if(!reply){toast("回覆內容不可空白。");return;}
+ try{
+  await request("/api/reviews/"+encodeURIComponent(id)+"/edit",{
+   method:"POST",body:JSON.stringify({reply})
+  });
+  toast("回覆草稿已儲存。");
+ }catch(e){toast("儲存失敗："+e.message);}
+}
+document.getElementById("importBtn").addEventListener("click",importSamples);
+document.getElementById("analyzeBtn").addEventListener("click",analyze);
+document.getElementById("addBtn").addEventListener("click",addReview);
+document.getElementById("refreshBtn").addEventListener("click",load);
+document.getElementById("filterSentiment").addEventListener("change",render);
+document.getElementById("filterStatus").addEventListener("change",render);
+document.getElementById("reviewList").addEventListener("click",e=>{
+ const btn=e.target.closest("button");
+ if(!btn)return;
+ const id=btn.dataset.id;
+ if(btn.classList.contains("generate-btn"))generateReply(id);
+ if(btn.classList.contains("approve-btn"))approve(id);
+ if(btn.classList.contains("reject-btn"))reject(id);
+});
+document.getElementById("reviewList").addEventListener("change",e=>{
+ if(e.target.classList.contains("reply-input")){
+  const id=e.target.closest(".review")?.dataset.id;
+  if(id)saveEdited(id,e.target);
+ }
+});
+load();
+</script>
+</body>
+</html>

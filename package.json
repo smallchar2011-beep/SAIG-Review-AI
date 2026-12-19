@@ -1,0 +1,22 @@
+
+{
+  "name": "saig-review-ai",
+  "version": "1.0.0",
+  "description": "SAIG Smart Review AI",
+  "main": "server.cjs",
+  "scripts": {
+    "start": "node server.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@edgeone/pages-blob": "^0.0.21",
+    "csv-parse": "^7.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "openai": "^7.79.0"
+  }
+}
