@@ -319,7 +319,7 @@ function updateStats(){
  document.getElementById("positive").textContent=reviews.filter(r=>r.sentiment==="positive").length;
  document.getElementById("neutral").textContent=reviews.filter(r=>r.sentiment==="neutral").length;
  document.getElementById("negative").textContent=reviews.filter(r=>r.sentiment==="negative").length;
- document.getElementById("pending").textContent=reviews.filter(r=>!r.sentiment||r.sentiment==="pending"||r.status==="pending"||r.status==="draft"||r.status==="待店主確認").length;
+ document.getElementById("pending").textContent=reviews.filter(r=>!['rejected','已略過','已拒絕'].includes(r.status)&&(!r.sentiment||r.sentiment==="pending"||r.status==="pending"||r.status==="draft"||r.status==="待店主確認")).length;
 }
 
 function updateDashboard(){
@@ -329,8 +329,9 @@ function updateDashboard(){
  const total=reviews.length;
 
  const unprocessed=reviews.filter(r=>
-   (!r.sentiment||r.sentiment==="pending")||
-   (!r.reply&&(!r.status||r.status==="pending"))
+   !['rejected','已略過','已拒絕'].includes(r.status)&&
+   ((!r.sentiment||r.sentiment==='pending')||
+   (!r.reply&&(!r.status||r.status==='pending')))
  ).length;
 
  const draft=reviews.filter(r=>
